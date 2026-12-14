@@ -11,7 +11,8 @@ clientsClaim()
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 // Serve the app shell for every page when offline (index.html is only precached in production builds).
-if (import.meta.env.PROD) registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
+// Firebase's sign-in pages (/__/auth/...) are proxied to firebaseapp.com, so they must reach the network.
+if (import.meta.env.PROD) registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/__\//] }))
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,

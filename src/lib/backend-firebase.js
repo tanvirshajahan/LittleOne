@@ -7,7 +7,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, onSnapshot, query, orderBy, where, addDoc, updateDoc,
-  deleteDoc, setDoc, getDoc, arrayUnion, writeBatch,
+  deleteDoc, setDoc, getDoc, arrayUnion, arrayRemove, deleteField, writeBatch,
 } from 'firebase/firestore'
 import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging'
 import { defaultReminders, randomCode } from './defaults.js'
@@ -121,6 +121,14 @@ export const backend = {
     const fid = inv.data().familyId
     await updateDoc(doc(db, 'families', fid), { members: arrayUnion(uid), [`names.${uid}`]: name })
     await setDoc(doc(db, 'users', uid), { familyId: fid, name }, { merge: true })
+  },
+  /** Takes you out of your current family so you can start a new one or join your partner's. */
+  async leaveFamily({ uid }) {
+    if (familyId) {
+      await updateDoc(doc(db, 'families', familyId), { members: arrayRemove(uid), [`names.${uid}`]: deleteField() })
+    }
+    await setDoc(doc(db, 'users', uid), { familyId: deleteField() }, { merge: true })
+    familyId = null
   },
   updateFamily(data) {
     return updateDoc(doc(db, 'families', familyId), data)

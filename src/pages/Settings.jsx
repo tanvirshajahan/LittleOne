@@ -25,6 +25,21 @@ export default function Settings() {
     }
   }
 
+  async function leave() {
+    const alone = partners.length === 0
+    const warning = alone
+      ? 'Leave this space? Nobody else is in it, so its records will no longer be visible to anyone. You can then join your partner with their invite code.'
+      : `Leave the space you share with ${partners.map(([, n]) => n).join(', ')}? Your records stay with them. You can then start a new space or join another with an invite code.`
+    if (!confirm(warning)) return
+    setBusy(true)
+    try {
+      await backend.leaveFamily({ uid: user.uid })
+    } catch (e) {
+      setMsg(e.message)
+      setBusy(false)
+    }
+  }
+
   async function share() {
     const text = `Join me on Little One with invite code ${family.inviteCode}: ${location.origin}`
     try {
@@ -78,6 +93,8 @@ export default function Settings() {
           <span className="code">{family.inviteCode}</span>
           <button className="btn small" onClick={share}>Share</button>
         </div>
+        <p className="small muted">Joined the wrong space, or both of you started one? Leave this one, then pick <b>Join partner</b> and enter your partner's code.</p>
+        <button className="btn" onClick={leave} disabled={busy}>Leave this space</button>
       </section>
 
       <section className="card stack">

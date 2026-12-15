@@ -54,6 +54,7 @@ export const backend = {
   async joinFamily() {
     throw new Error('Joining needs Firebase. In demo mode, start a new space instead.')
   },
+  async leaveFamily() { state = { family: null, cols: {} }; save() },
   async updateFamily(data) { state.family = { ...state.family, ...data }; save() },
 
   watchList(name, { order = 'createdAt', desc = false, whereEq } = {}, cb) {
